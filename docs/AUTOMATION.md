@@ -582,12 +582,14 @@ TIER_DEFINITIONS/economy-change ban applies. `deploy.yml` is still not gated on 
 
 **Only the PR babysitter routine enables GitHub auto-merge** (maintainer standing rule, reversing
 the 2026-11-21 decision in `docs/DESIGN_HISTORY.md`; its own scheduled-task prompt is the authority).
-Processing PRs in ascending PR-number order, it arms auto-merge (merge method `merge`) only on a PR it
-could also merge directly — every `CLAUDE.md` "Direct merge" / "PR babysitter" exclusion applies
+Processing PRs in ascending PR-number order, it arms auto-merge (merge method `merge`) only on a PR not
+excluded from direct merge — every `CLAUDE.md` "Direct merge" / "PR babysitter" exclusion applies
 (workflow-control fail-closed rule, `revert-deploy/*`, `do-not-merge`/`wip`/`hold`, drafts) — that has
 an adversarial `APPROVE` marker for the current head (for `release/next`: a passing `verify-pr`), no
-conflicts and no unresolved threads. It may instead merge directly when every check is already green.
-On its next run it re-checks armed PRs and disarms any whose head lost its `APPROVE`. Workflows,
+conflicts and no unresolved threads. The exclusions apply but direct merge's check gate doesn't:
+pending checks don't block arming (GitHub then waits for the required ones). It may instead merge
+directly when every check is already green. On its next run it re-checks armed PRs and disarms any
+whose head lost its `APPROVE` (for `release/next`: whose head fails a re-run of `verify-pr`). Workflows,
 autonomous runs, Devin and dev-team roles never enable it; maintainer-driven interactive sessions
 merge directly (`CLAUDE.md` "Direct merge"). Requires the repo setting **"Allow auto-merge"**
 (Settings → General) to stay on.
@@ -597,9 +599,10 @@ Accepted trade-offs (GitHub auto-merge semantics, not enforced by this repo):
   mobile builds) doesn't stop an armed merge, unlike direct merge's "nothing still running";
 - an armed PR can land **out of PR-number order** when its checks finish first;
 - a push by someone **with write access** (agents pushing with `GH_AUTOMATION_PAT`) does not disarm
-  it, so a new head can merge on green required checks before the next daily run re-reviews it. Merge commits only: the Main ruleset's
-`allowed_merge_methods` is `merge` + `rebase`; squash is rejected (issue #343). The former low-risk
-bar and its helpers (`scripts/pr-low-risk-eligible.sh`, `scripts/enable-auto-merge-if-eligible.sh`)
+  it, so a new head can merge on green required checks before the next daily run re-reviews it.
+
+Merge commits only: the Main ruleset's `allowed_merge_methods` is `merge` + `rebase`; squash is
+rejected (issue #343). The former low-risk bar and its helpers (`scripts/pr-low-risk-eligible.sh`, `scripts/enable-auto-merge-if-eligible.sh`)
 were removed with it.
 
 **After final commit (agent duty).** For every finished autonomous or interactive PR: run the
