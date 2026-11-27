@@ -117,9 +117,9 @@ SHA before considering the session done. Post its machine-readable marker as a P
 Then: **`APPROVE`** → mark ready; **`NEEDS CHANGES` / `BLOCK`** → fix (or stop) and re-run the reviewer
 after the next final commit so the marker matches the new HEAD. **Only the PR babysitter routine
 enables GitHub auto-merge** (maintainer standing rule, reversing the 2026-11-21 "nobody arms it"
-decision; merge method `merge`, repo setting "Allow auto-merge" must stay on). It arms it only on a PR it
-could also merge directly ("Direct merge" below — every exclusion applies: workflow-control fail-closed
-rule, `revert-deploy/*`, hold labels, drafts) that has an `APPROVE` marker for the current head (for
+decision; merge method `merge`, repo setting "Allow auto-merge" must stay on). It arms it only on a PR not
+excluded from direct merge ("Direct merge" below — every exclusion applies: workflow-control fail-closed
+rule, `revert-deploy/*`, hold labels, drafts; pending checks don't block arming) that has an `APPROVE` marker for the current head (for
 `release/next`: a passing `verify-pr`), no conflicts and no unresolved threads. Accepted trade-offs
 (`docs/AUTOMATION.md` "Auto-merge"): an armed PR lands when *required* checks pass (not every check),
 possibly out of PR-number order, and a later push by a write-access agent doesn't disarm it before the
