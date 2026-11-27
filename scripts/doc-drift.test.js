@@ -26,3 +26,27 @@ describe('CLAUDE.md drift', () => {
     ).toEqual({ missing: [], extra: [] })
   })
 })
+
+describe('PR babysitter ordering wording drift (#1250)', () => {
+  // The babysitter may arm auto-merge, so PRs can land out of PR-number order: instructions must say
+  // it *processes* PRs in that order, never that it *merges* in that order.
+  const files = [
+    'CLAUDE.md',
+    'AGENTS.md',
+    'docs/AUTOMATION.md',
+    '.claude/skills/dev-team/SKILL.md',
+    '.github/copilot-instructions.md',
+    '.github/workflows/autonomous-maintenance.yml',
+  ]
+  test.each(files)('%s does not claim the babysitter merges in PR order', (file) => {
+    const text = read(file).replace(/\s+/g, ' ')
+    expect(text).not.toMatch(/merges,? in PR(-number)? order/i)
+  })
+
+  test('AUTOMATION.md "Merge commits only" paragraph is not folded into the trade-off list', () => {
+    const doc = read('docs/AUTOMATION.md')
+    const idx = doc.indexOf('Merge commits only:')
+    expect(idx).toBeGreaterThan(-1)
+    expect(doc.slice(0, idx)).toMatch(/\n\n$/)
+  })
+})
