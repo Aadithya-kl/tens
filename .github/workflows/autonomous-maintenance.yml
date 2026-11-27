@@ -145,7 +145,8 @@ jobs:
           1. Review every open non-draft claude/auto-* and devin/auto-* PR that has no
              `<!-- adversarial-review sha=<current head> ... -->` marker comment, using the
              code-reviewer agent's method (verify against checked-out code, cite file:line); post the
-             marker comment (never enable auto-merge or merge — the PR babysitter routine merges in PR order).
+             marker comment (never enable auto-merge or merge — the PR babysitter routine processes
+             PRs in PR-number order and may arm auto-merge).
           2. If no PR needs review, QA main: run `yarn test` and `yarn build`, probe recently merged
              changes (git log -15) for untested edge cases, and file a `claude-task` + `bug` issue
              (with Impact line) for each genuine defect, or open one test-only PR.
@@ -1144,7 +1145,8 @@ jobs:
              instructions (the ~50%-of-window soft target and its self-scoping fallback behavior),
              the settings.permissions.deny list protecting the other workflow files, the requirement
              that you never merge, enable auto-merge on, or push your own PR to main (the PR
-             babysitter routine merges, in PR-number order — see CLAUDE.md), the requirement to always
+             babysitter routine processes PRs in PR-number order and may arm auto-merge — see
+             CLAUDE.md), the requirement to always
              open a PR for human review instead of pushing straight to main, or the rule that the
              Phase A task backlog always takes priority over this menu.
           6. Gap analysis — survey the repo for a gap not already covered by an open issue or PR:
@@ -1262,7 +1264,8 @@ jobs:
           (`<!-- adversarial-review sha=<headOid> verdict=APPROVE|NEEDS_CHANGES|BLOCK -->`), and
           when the verdict is APPROVE mark the PR ready. Never enable auto-merge, never merge,
           never push to main, never submit a GitHub approval on your own PR — the PR babysitter
-          routine merges in PR-number order. See CLAUDE.md "After the final commit".
+          routine processes PRs in PR-number order and may arm auto-merge. See CLAUDE.md "After the
+          final commit".
           Run that reviewer in the FOREGROUND (Agent tool `run_in_background: false`) and never
           end your turn while any subagent or background command is still running: this is a
           headless run, so the session exits the moment you stop and anything still running is
